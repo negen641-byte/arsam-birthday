@@ -1,0 +1,831 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جشن تولد ۲ سالگی آرسام (Arsam)</title>
+    <!-- فونت فارسی وزیرمتن -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- آیکون‌های Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- افکت کاغذ رنگی Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 45%, #ecfeff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* انیمیشن قلب موقع لایک زدن */
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.4); }
+            70% { transform: scale(0.92); }
+            100% { transform: scale(1); }
+        }
+        .heart-pop {
+            animation: heartPop 0.4s ease-out;
+        }
+
+        /* انیمیشن نرم ظاهر شدن عکس در لایت‌باکس */
+        @keyframes fadeScale {
+            0% { opacity: 0.2; transform: scale(0.97); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .lightbox-animate {
+            animation: fadeScale 0.35s ease-out;
+        }
+
+        /* نوار پیشرفت اسلایدشو */
+        @keyframes slideProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+        .slide-progress-active {
+            animation: slideProgress 3.2s linear forwards;
+        }
+
+        /* اسکرول‌بار لطیف */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0284c7;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-sky-200 selection:text-slate-900">
+
+    <!-- هدر سایت -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-sky-200/70 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- عنوان و نشان -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 via-cyan-500 to-slate-900 text-amber-300 flex items-center justify-center shadow-md shadow-sky-200">
+                    <i data-lucide="crown" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-slate-900 leading-tight" id="site-title">
+                        جشن تولد ۲ سالگی آرسام <span class="text-sky-600 font-bold text-sm sm:text-base">(Arsam)</span>
+                    </h1>
+                    <p class="text-xs text-sky-700 font-medium">آلبوم دیجیتال خاطرات و لبخندهای شیرین آرسام</p>
+                </div>
+            </div>
+
+            <!-- دکمه‌های کنترلی هدر -->
+            <div class="flex items-center flex-wrap gap-2">
+                <!-- دکمه پخش موزیک تولد -->
+                <button id="music-toggle" onclick="toggleMusic()"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition active:scale-95">
+                    <i data-lucide="music" id="music-icon" class="w-4 h-4"></i>
+                    <span id="music-label">پخش موزیک تولد</span>
+                </button>
+
+                <!-- دکمه جشن / کاغذ رنگی -->
+                <button onclick="fireConfetti()"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-l from-amber-400 to-amber-300 hover:from-amber-500 hover:to-amber-400 text-slate-900 shadow-sm transition active:scale-95">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>شادی و جشن</span>
+                </button>
+
+                <!-- دکمه کپی لینک -->
+                <button onclick="copyShareLink()"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition active:scale-95"
+                    title="کپی کردن لینک برای دوستان">
+                    <i data-lucide="share-2" class="w-4 h-4 text-sky-600"></i>
+                    <span class="hidden sm:inline">کپی لینک</span>
+                </button>
+
+                <!-- دکمه قفل رمز اختیاری -->
+                <button id="pin-setting-btn" onclick="openPinSettings()"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-amber-300 transition active:scale-95"
+                    title="تنظیم قفل رمز ۴ رقمی">
+                    <i data-lucide="lock" id="pin-header-icon" class="w-4 h-4"></i>
+                    <span class="hidden md:inline" id="pin-header-label">قفل رمز</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- محتوای اصلی -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
+
+        <!-- بنر خوش‌آمدگویی -->
+        <section class="bg-gradient-to-l from-slate-900 via-sky-900 to-cyan-700 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden border border-sky-400/25">
+            <!-- تزئینات نوری پس‌زمینه -->
+            <div class="absolute -top-12 -left-12 w-52 h-52 bg-amber-300/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-16 -right-10 w-60 h-60 bg-cyan-300/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col justify-center items-center text-center gap-4">
+                <span class="inline-flex items-center gap-1.5 bg-amber-400/20 border border-amber-300/40 text-amber-200 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-inner">
+                    <span>دومین بهار زندگیت مبارک</span>
+                    <span>🎂✨</span>
+                </span>
+
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tight">
+                    جشن تولد ۲ سالگی <span class="text-amber-300">آرسام</span>
+                    <span class="block sm:inline text-sky-200 text-2xl sm:text-3xl font-bold mt-1 sm:mt-0">(Arsam)</span>
+                </h2>
+
+                <p class="text-sky-100 text-sm sm:text-base leading-relaxed max-w-2xl">
+                    آقاپسر خوش‌خنده‌ی ما ۲ ساله شد! این آلبوم ویژه برای ثبت و تماشای زیباترین لحظه‌های جشن تولد دو سالگی آرسام ساخته شده تا همیشه بین خودمون و دوستامون یادگاری بمونه.
+                </p>
+
+                <span class="inline-flex items-center gap-2 bg-white/10 border border-sky-200/30 text-sky-100 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold backdrop-blur-sm">
+                    <i data-lucide="heart" class="w-4 h-4 text-amber-300 fill-amber-300"></i>
+                    <span>با عشق و کلی آرزوی خوب، از طرف <strong class="text-amber-300 font-extrabold">امیرحسین</strong></span>
+                </span>
+
+                <!-- دکمه‌های سریع داخل بنر -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button onclick="openLightbox(0, true)"
+                        class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-5 py-2.5 rounded-2xl shadow-lg shadow-amber-500/20 transition active:scale-95 text-sm">
+                        <i data-lucide="play-circle" class="w-5 h-5"></i>
+                        <span>شروع اسلایدشوی خودکار</span>
+                    </button>
+                    <button onclick="copyShareLink()"
+                        class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold px-5 py-2.5 rounded-2xl backdrop-blur-sm transition active:scale-95 text-sm">
+                        <i data-lucide="link" class="w-4 h-4 text-amber-300"></i>
+                        <span>اشتراک‌گذاری با دوستان</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- عنوان و توضیح بخش گالری -->
+        <section class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-sky-700 font-bold text-xs uppercase tracking-wider mb-1">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                        <span>آلبوم اختصاصی تولد ۲ سالگی</span>
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                        ۱۰ لحظه‌ی شیرین از جشن آرسام
+                    </h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 bg-white/70 border border-sky-100 px-3.5 py-2 rounded-xl inline-flex items-center gap-2 self-start sm:self-auto">
+                    <i data-lucide="heart" class="w-4 h-4 text-rose-500 fill-rose-500"></i>
+                    <span>روی عکس‌های محبوبت قلب بزن یا برای اسلایدشو کلیک کن</span>
+                </p>
+            </div>
+
+            <!-- گرید ۱۵ تایی گالری -->
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                <!-- کارت‌های عکس با جاوااسکریپت رندر می‌شوند -->
+            </div>
+        </section>
+
+        <!-- بخش دفترچه تبریک و آرزو (Guestbook) -->
+        <section class="bg-white/85 backdrop-blur-md rounded-3xl border border-sky-200/80 shadow-lg p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sky-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-300 text-slate-900 flex items-center justify-center shadow-sm">
+                        <i data-lucide="message-square-heart" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">دفترچه تبریک و آرزو برای آرسام</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">یه جمله‌ی قشنگ یا آرزوی خوب برای تولد ۲ سالگی آرسام یادگاری بذار</p>
+                    </div>
+                </div>
+                <span id="wishes-count" class="inline-flex items-center gap-1.5 text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200 px-3 py-1.5 rounded-full self-start sm:self-auto">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+                    <span>۲ پیام ثبت‌شده</span>
+                </span>
+            </div>
+
+            <!-- فرم ثبت تبریک جدید -->
+            <form id="wish-form" onsubmit="addWish(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-sky-50/70 p-4 rounded-2xl border border-sky-100">
+                <div class="md:col-span-3">
+                    <label for="wish-name" class="block text-xs font-bold text-slate-700 mb-1.5">نام شما</label>
+                    <input type="text" id="wish-name" required maxlength="40" placeholder="مثلاً: خاله سارا / عمو مهدی"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
+                </div>
+                <div class="md:col-span-7">
+                    <label for="wish-message" class="block text-xs font-bold text-slate-700 mb-1.5">متن تبریک یا آرزوی شیرین</label>
+                    <input type="text" id="wish-message" required maxlength="220" placeholder="تولدت مبارک آرسام کوچولوی دوست‌داشتنی..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
+                </div>
+                <div class="md:col-span-2 flex items-end">
+                    <button type="submit"
+                        class="w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-l from-sky-600 to-cyan-600 hover:from-sky-700 hover:to-cyan-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md shadow-sky-200 transition active:scale-95 text-sm">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>ثبت یادگاری</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- لیست کارت‌های تبریک -->
+            <div id="wishes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- کارت‌ها با جاوااسکریپت رندر می‌شوند -->
+            </div>
+        </section>
+    </main>
+
+    <!-- فوتر -->
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 pb-10 pt-4 text-center">
+        <div class="bg-white/60 backdrop-blur-sm border border-sky-200/60 rounded-2xl py-4 px-5 text-xs sm:text-sm text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p class="font-medium">ساخته‌شده با عشق برای جشن تولد ۲ سالگی <strong class="text-slate-900">آرسام (Arsam)</strong> | <strong class="text-sky-800">از طرف امیرحسین</strong> 💙👑</p>
+            <p class="text-sky-700 font-semibold">همیشه شاد و خندون باشی آقاپسر!</p>
+        </div>
+    </footer>
+
+    <!-- لایت‌باکس (بزرگ‌نمایی + اسلایدشوی خودکار + لایک) -->
+    <div id="lightbox" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+        <div class="relative w-full max-w-4xl bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-sky-500/30 flex flex-col max-h-[92vh]">
+            
+            <!-- نوار بالای لایت‌باکس -->
+            <div class="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 bg-slate-950/80 border-b border-slate-800 text-white">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="lb-badge" class="bg-amber-400/20 text-amber-300 border border-amber-300/30 px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0">برچسب</span>
+                    <h4 id="lb-caption" class="text-sm sm:text-base font-bold truncate">عنوان عکس</h4>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- دکمه اسلایدشوی خودکار -->
+                    <button id="autoplay-btn" onclick="toggleAutoPlay()"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">
+                        <i data-lucide="play" id="autoplay-icon" class="w-3.5 h-3.5"></i>
+                        <span id="autoplay-label">اسلایدشو</span>
+                    </button>
+
+                    <!-- دکمه بستن -->
+                    <button onclick="closeLightbox()"
+                        class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white transition" title="بستن">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- نوار پیشرفت اسلایدشو -->
+            <div class="w-full h-1 bg-slate-800 overflow-hidden">
+                <div id="slide-progress-bar" class="h-full bg-gradient-to-l from-amber-400 to-cyan-400 w-0"></div>
+            </div>
+
+            <!-- محدوده تصویر -->
+            <div class="relative flex-1 flex items-center justify-center bg-slate-950 overflow-hidden min-h-[280px] sm:min-h-[420px]">
+                <img id="lb-img" src="" alt="عکس تولد آرسام" class="max-h-[60vh] w-auto object-contain rounded-lg select-none">
+
+                <!-- دکمه بعدی (چپ در RTL) -->
+                <button onclick="prevPhoto()"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-900/75 hover:bg-sky-600 text-white border border-white/15 flex items-center justify-center backdrop-blur-sm transition active:scale-95"
+                    title="عکس قبلی">
+                    <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                </button>
+
+                <!-- دکمه قبلی (راست در RTL) -->
+                <button onclick="nextPhoto()"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-900/75 hover:bg-sky-600 text-white border border-white/15 flex items-center justify-center backdrop-blur-sm transition active:scale-95"
+                    title="عکس بعدی">
+                    <i data-lucide="chevron-left" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- نوار پایین لایت‌باکس -->
+            <div class="flex items-center justify-between px-4 sm:px-6 py-3 bg-slate-950/90 border-t border-slate-800 text-white">
+                <p id="lb-counter" class="text-xs sm:text-sm text-sky-300 font-semibold">عکس ۱ از ۱۵</p>
+
+                <button id="lb-like-btn" onclick="toggleLike(currentPhotoIndex)"
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition text-sm font-bold">
+                    <i data-lucide="heart" id="lb-like-icon" class="w-4 h-4"></i>
+                    <span id="lb-like-count">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تنظیم قفل رمز ۴ رقمی (اختیاری) -->
+    <div id="pin-settings-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-sky-200 overflow-hidden">
+            <div class="bg-gradient-to-l from-slate-900 to-sky-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-amber-300"></i>
+                    <h4 class="font-extrabold text-base">تنظیم قفل رمز ۴ رقمی</h4>
+                </div>
+                <button onclick="closePinSettings()" class="text-slate-300 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    اگر می‌خوای فقط دوستانی که رمز رو دارن این آلبوم رو ببینن، یه رمز ۴ رقمی تنظیم و فعال کن. (پیش‌فرض خاموشه تا پیش‌نمایش راحت باز بشه).
+                </p>
+
+                <div>
+                    <label for="pin-input-set" class="block text-xs font-bold text-slate-700 mb-1.5">رمز ۴ رقمی (فقط عدد)</label>
+                    <input type="text" id="pin-input-set" maxlength="4" inputmode="numeric" placeholder="مثلاً: 1405"
+                        class="w-full text-center tracking-[0.6em] font-extrabold text-lg px-4 py-2.5 rounded-xl border border-sky-200 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                </div>
+
+                <div class="flex items-center justify-between bg-sky-50 border border-sky-100 rounded-xl px-3.5 py-2.5">
+                    <span class="text-xs font-bold text-slate-700">وضعیت فعلی قفل:</span>
+                    <span id="pin-status-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">خاموش</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button onclick="saveAndEnablePin()"
+                        class="bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition active:scale-95">
+                        ذخیره و فعال‌سازی
+                    </button>
+                    <button onclick="disablePin()"
+                        class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition active:scale-95">
+                        خاموش کردن قفل
+                    </button>
+                </div>
+
+                <button onclick="lockScreenNow()" id="test-lock-btn"
+                    class="w-full bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold py-2.5 rounded-xl text-xs transition active:scale-95 hidden">
+                    آزمایش صفحه‌ی قفل همین الان
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحه‌ی قفل رمز ورود (فقط وقتی کاربر فعالش کرده باشه نشون داده میشه) -->
+    <div id="pin-lock-overlay" class="fixed inset-0 z-[60] hidden bg-gradient-to-br from-slate-950 via-sky-950 to-slate-900 flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-white/10 backdrop-blur-xl border border-sky-300/25 rounded-3xl p-6 text-center text-white shadow-2xl space-y-5">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300">
+                <i data-lucide="lock" class="w-7 h-7"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-extrabold">آلبوم خصوصی تولد آرسام</h3>
+                <p class="text-xs text-sky-200 mt-1">لطفاً رمز ۴ رقمی ورود را وارد کنید</p>
+            </div>
+            <input type="password" id="pin-unlock-input" maxlength="4" inputmode="numeric" placeholder="••••"
+                onkeyup="if(event.key==='Enter') checkUnlockPin()"
+                class="w-full text-center tracking-[0.7em] text-2xl font-black py-3 rounded-2xl bg-slate-900/70 border border-sky-400/30 text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <p id="pin-error-msg" class="text-xs text-rose-300 font-bold hidden">رمز اشتباه است، دوباره امتحان کن!</p>
+            <button onclick="checkUnlockPin()"
+                class="w-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold py-2.5 rounded-xl transition active:scale-95 text-sm">
+                ورود به آلبوم
+            </button>
+        </div>
+    </div>
+
+    <!-- نوتیفیکیشن شناور (Toast) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-slate-900 text-white px-5 py-2.5 rounded-2xl shadow-xl border border-amber-400/40 flex items-center gap-2 text-sm font-bold">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i>
+            <span id="toast-text">لینک کپی شد!</span>
+        </div>
+    </div>
+
+    <script>
+        // ۱. داده‌ی ۱۰ عکس تولد دو سالگی آرسام هماهنگ با نام‌های 1.jpg تا 10.jpg
+        const photos = [
+            { id: 1, file: '1.jpg', tag: 'برف‌شادی', caption: 'سوپراستار عینکی وسط برف‌شادی', likes: 10 },
+            { id: 2, file: '2.jpg', tag: 'ژست خفن', caption: 'تیپ و ژست تمام‌عیار کنار کیک', likes: 8 },
+            { id: 3, file: '3.jpg', tag: 'خانوادگی', caption: 'قاب دوست‌داشتنی با مامان و بابا', likes: 7 },
+            { id: 4, file: '4.jpg', tag: 'کیک تولد', caption: 'آماده برای فوت کردن شمع ۲ سالگی', likes: 9 },
+            { id: 5, file: '5.jpg', tag: 'نگاه ویژه', caption: 'کنجکاوی شیرین بچه‌ها کنار میز', likes: 6 },
+            { id: 6, file: '6.jpg', tag: 'دورهمی', caption: 'ثبت یادگاری با کل خانواده', likes: 7 },
+            { id: 7, file: '7.jpg', tag: 'جمع گرم', caption: 'دورهمی صمیمی کنار کیک آرسام', likes: 6 },
+            { id: 8, file: '8.jpg', tag: 'خاطره', caption: 'لحظه‌ای پر از لبخند و انرژی', likes: 5 },
+            { id: 9, file: '9.jpg', tag: 'پاندایی', caption: 'قاب ماندگار با تم سبز و سفید', likes: 8 },
+            { id: 10, file: '10.jpg', tag: 'تولد ۲ سالگی', caption: 'شروع جشن با عدد ۲ درخشان', likes: 9 }
+        ].map(p => ({
+            ...p,
+            src: `./images/${p.file}`
+        }));
+
+        // مدیریت لایک‌ها با localStorage
+        const LIKES_KEY = 'arsam_2nd_bday_likes_v1';
+        let userLikes = JSON.parse(localStorage.getItem(LIKES_KEY) || '{}');
+
+        function isPhotoLiked(index) {
+            return !!userLikes[photos[index].id];
+        }
+
+        function getLikeCount(index) {
+            const p = photos[index];
+            return p.likes + (isPhotoLiked(index) ? 1 : 0);
+        }
+
+        function toggleLike(index, event) {
+            if (event) event.stopPropagation();
+            const id = photos[index].id;
+            if (userLikes[id]) {
+                delete userLikes[id];
+            } else {
+                userLikes[id] = true;
+            }
+            localStorage.setItem(LIKES_KEY, JSON.stringify(userLikes));
+            renderGallery();
+            if (!document.getElementById('lightbox').classList.contains('hidden')) {
+                updateLightboxLikeUI();
+            }
+        }
+
+        // ۲. رندر کردن گالری ۱۵ تایی
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            grid.innerHTML = photos.map((photo, index) => {
+                const liked = isPhotoLiked(index);
+                const count = getLikeCount(index);
+                return `
+                <article onclick="openLightbox(${index})"
+                    class="group bg-white rounded-3xl overflow-hidden border border-sky-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col">
+                    <div class="relative aspect-[4/3] overflow-hidden bg-sky-100">
+                        <img src="${photo.src}" alt="${photo.caption}" loading="lazy"
+                            onerror="this.src='https://placehold.co/800x600/0284c7/ffffff?text=Arsam'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        
+                        <!-- برچسب بامزه بالای عکس -->
+                        <span class="absolute top-3 right-3 bg-slate-900/75 backdrop-blur-sm text-amber-300 border border-amber-300/30 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                            ${photo.tag}
+                        </span>
+
+                        <!-- دکمه قلب روی عکس -->
+                        <button onclick="toggleLike(${index}, event)"
+                            class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold backdrop-blur-sm border transition active:scale-90
+                            ${liked ? 'bg-rose-500 text-white border-rose-400 heart-pop shadow-md' : 'bg-white/85 hover:bg-white text-slate-700 border-white'}">
+                            <i data-lucide="heart" class="w-3.5 h-3.5 ${liked ? 'fill-white text-white' : 'text-rose-500'}"></i>
+                            <span>${count}</span>
+                        </button>
+                    </div>
+
+                    <div class="p-4 flex items-center justify-between gap-2 bg-gradient-to-b from-white to-sky-50/40 flex-1">
+                        <p class="text-sm font-bold text-slate-800 leading-snug line-clamp-2">${photo.caption}</p>
+                        <span class="shrink-0 w-8 h-8 rounded-full bg-sky-100 group-hover:bg-sky-600 text-sky-700 group-hover:text-white flex items-center justify-center transition">
+                            <i data-lucide="expand" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                </article>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ۳. لایت‌باکس و اسلایدشوی خودکار
+        let currentPhotoIndex = 0;
+        let autoPlayTimer = null;
+        let isAutoPlaying = false;
+        const SLIDE_DURATION = 3200;
+
+        function openLightbox(index, startAuto = false) {
+            currentPhotoIndex = index;
+            const lb = document.getElementById('lightbox');
+            lb.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            updateLightboxContent();
+            if (startAuto) {
+                startAutoPlay();
+            } else {
+                stopAutoPlay();
+            }
+        }
+
+        function closeLightbox() {
+            stopAutoPlay();
+            document.getElementById('lightbox').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function updateLightboxContent() {
+            const p = photos[currentPhotoIndex];
+            const img = document.getElementById('lb-img');
+            img.classList.remove('lightbox-animate');
+            void img.offsetWidth; // ریست انیمیشن
+            img.src = p.src;
+            img.alt = p.caption;
+            img.classList.add('lightbox-animate');
+
+            document.getElementById('lb-badge').textContent = p.tag;
+            document.getElementById('lb-caption').textContent = p.caption;
+            document.getElementById('lb-counter').textContent = `عکس ${currentPhotoIndex + 1} از ${photos.length}`;
+            updateLightboxLikeUI();
+
+            if (isAutoPlaying) {
+                restartProgressBar();
+            }
+        }
+
+        function updateLightboxLikeUI() {
+            const liked = isPhotoLiked(currentPhotoIndex);
+            const btn = document.getElementById('lb-like-btn');
+            const icon = document.getElementById('lb-like-icon');
+            const count = document.getElementById('lb-like-count');
+            count.textContent = getLikeCount(currentPhotoIndex);
+
+            if (liked) {
+                btn.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white border border-rose-400 transition text-sm font-bold heart-pop';
+                icon.classList.add('fill-white');
+            } else {
+                btn.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition text-sm font-bold';
+                icon.classList.remove('fill-white');
+            }
+            lucide.createIcons();
+        }
+
+        function nextPhoto() {
+            currentPhotoIndex = (currentPhotoIndex + 1) % photos.length;
+            updateLightboxContent();
+        }
+
+        function prevPhoto() {
+            currentPhotoIndex = (currentPhotoIndex - 1 + photos.length) % photos.length;
+            updateLightboxContent();
+        }
+
+        function restartProgressBar() {
+            const bar = document.getElementById('slide-progress-bar');
+            bar.classList.remove('slide-progress-active');
+            void bar.offsetWidth;
+            bar.classList.add('slide-progress-active');
+        }
+
+        function startAutoPlay() {
+            isAutoPlaying = true;
+            document.getElementById('autoplay-label').textContent = 'توقف اسلایدشو';
+            document.getElementById('autoplay-icon').setAttribute('data-lucide', 'pause');
+            document.getElementById('autoplay-btn').classList.replace('bg-sky-600', 'bg-amber-500');
+            document.getElementById('autoplay-btn').classList.replace('hover:bg-sky-500', 'hover:bg-amber-400');
+            lucide.createIcons();
+            restartProgressBar();
+            clearInterval(autoPlayTimer);
+            autoPlayTimer = setInterval(nextPhoto, SLIDE_DURATION);
+        }
+
+        function stopAutoPlay() {
+            isAutoPlaying = false;
+            clearInterval(autoPlayTimer);
+            const bar = document.getElementById('slide-progress-bar');
+            bar.classList.remove('slide-progress-active');
+            bar.style.width = '0%';
+            document.getElementById('autoplay-label').textContent = 'اسلایدشو';
+            document.getElementById('autoplay-icon').setAttribute('data-lucide', 'play');
+            document.getElementById('autoplay-btn').classList.replace('bg-amber-500', 'bg-sky-600');
+            document.getElementById('autoplay-btn').classList.replace('hover:bg-amber-400', 'hover:bg-sky-500');
+            lucide.createIcons();
+        }
+
+        function toggleAutoPlay() {
+            if (isAutoPlaying) stopAutoPlay();
+            else startAutoPlay();
+        }
+
+        // کنترل کیبورد برای لایت‌باکس
+        document.addEventListener('keydown', (e) => {
+            const lb = document.getElementById('lightbox');
+            if (lb.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') nextPhoto();
+            if (e.key === 'ArrowRight') prevPhoto();
+            if (e.key === ' ') {
+                e.preventDefault();
+                toggleAutoPlay();
+            }
+        });
+
+        // ۴. دفترچه تبریک و آرزو (Guestbook) با localStorage
+        const WISHES_KEY = 'arsam_2nd_bday_wishes_v1';
+        const defaultWishes = [
+            {
+                name: 'امیرحسین',
+                message: 'تولدت مبارک آرسام کوچولوی دوست‌داشتنی! همیشه بخندی و سلامت باشی 💙'
+            },
+            {
+                name: 'دایی مهربون',
+                message: 'تولد ۲ سالگیت مبارک آرسام کوچولوی قهرمان! همیشه بخندی و دلت شاد باشه 💙🎂'
+            },
+            {
+                name: 'مامان و بابا',
+                message: 'قشنگ‌ترین اتفاق زندگیمون، دومین بهار عمرت مبارک! عاشقانه دوستت داریم پسر قشنگمون ✨👑'
+            }
+        ];
+
+        function getWishes() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(WISHES_KEY));
+                if (Array.isArray(saved) && saved.length > 0) return saved;
+            } catch (e) {}
+            return defaultWishes;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function renderWishes() {
+            const list = getWishes();
+            document.getElementById('wishes-count').innerHTML = `
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+                <span>${list.length} پیام ثبت‌شده</span>`;
+            const container = document.getElementById('wishes-list');
+            container.innerHTML = list.map(w => `
+                <div class="bg-gradient-to-l from-sky-50/90 to-white border border-sky-100 rounded-2xl p-4 shadow-sm flex flex-col gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-sky-600 text-amber-300 font-black text-xs flex items-center justify-center">
+                            ${escapeHTML(w.name.trim().charAt(0) || 'آ')}
+                        </div>
+                        <h4 class="font-extrabold text-sm text-slate-900">${escapeHTML(w.name)}</h4>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed pr-1">${escapeHTML(w.message)}</p>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addWish(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('wish-name');
+            const msgInput = document.getElementById('wish-message');
+            const name = nameInput.value.trim();
+            const message = msgInput.value.trim();
+            if (!name || !message) return;
+
+            const list = getWishes();
+            list.unshift({ name, message });
+            localStorage.setItem(WISHES_KEY, JSON.stringify(list));
+
+            nameInput.value = '';
+            msgInput.value = '';
+            renderWishes();
+            fireConfetti();
+            showToast('تبریک قشنگت برای آرسام ثبت شد! 💙');
+        }
+
+        // ۵. کپی سریع لینک و پیام Toast
+        let toastTimer = null;
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = text;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        function copyShareLink() {
+            const url = window.location.href;
+            const temp = document.createElement('input');
+            temp.value = url;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('لینک کپی شد! می‌تونی برای دوستات بفرستی ✨');
+            } catch (err) {
+                showToast('کپی لینک انجام نشد!');
+            }
+            document.body.removeChild(temp);
+        }
+
+        // ۶. قفل رمز ۴ رقمی (اختیاری)
+        const PIN_KEY = 'arsam_2nd_bday_pin_v1';
+
+        function getSavedPin() {
+            return localStorage.getItem(PIN_KEY) || '';
+        }
+
+        function updatePinUI() {
+            const pin = getSavedPin();
+            const badge = document.getElementById('pin-status-badge');
+            const testBtn = document.getElementById('test-lock-btn');
+            const headerLabel = document.getElementById('pin-header-label');
+
+            if (pin) {
+                badge.textContent = 'فعال';
+                badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                testBtn.classList.remove('hidden');
+                headerLabel.textContent = 'قفل فعال';
+            } else {
+                badge.textContent = 'خاموش';
+                badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+                testBtn.classList.add('hidden');
+                headerLabel.textContent = 'قفل رمز';
+            }
+        }
+
+        function openPinSettings() {
+            document.getElementById('pin-input-set').value = getSavedPin();
+            updatePinUI();
+            document.getElementById('pin-settings-modal').classList.remove('hidden');
+        }
+
+        function closePinSettings() {
+            document.getElementById('pin-settings-modal').classList.add('hidden');
+        }
+
+        function saveAndEnablePin() {
+            const val = document.getElementById('pin-input-set').value.trim();
+            if (!/^\d{4}$/.test(val)) {
+                showToast('لطفاً دقیقاً ۴ رقم عدد وارد کن!');
+                return;
+            }
+            localStorage.setItem(PIN_KEY, val);
+            updatePinUI();
+            showToast('قفل رمز ۴ رقمی فعال شد!');
+        }
+
+        function disablePin() {
+            localStorage.removeItem(PIN_KEY);
+            document.getElementById('pin-input-set').value = '';
+            updatePinUI();
+            closePinSettings();
+            showToast('قفل رمز غیرفعال شد.');
+        }
+
+        function lockScreenNow() {
+            closePinSettings();
+            document.getElementById('pin-unlock-input').value = '';
+            document.getElementById('pin-error-msg').classList.add('hidden');
+            document.getElementById('pin-lock-overlay').classList.remove('hidden');
+        }
+
+        function checkUnlockPin() {
+            const entered = document.getElementById('pin-unlock-input').value.trim();
+            if (entered === getSavedPin()) {
+                document.getElementById('pin-lock-overlay').classList.add('hidden');
+                showToast('خوش اومدی به جشن آرسام! 🎉');
+            } else {
+                document.getElementById('pin-error-msg').classList.remove('hidden');
+            }
+        }
+
+        // ۷. موزیک تولدت مبارک با Web Audio API (بدون نیاز به فایل صوتی خارجی)
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let melodyTimeout = null;
+
+        const happyBirthdayMelody = [
+            { freq: 261.63, dur: 0.3 }, { freq: 261.63, dur: 0.15 }, { freq: 293.66, dur: 0.45 }, { freq: 261.63, dur: 0.45 }, { freq: 349.23, dur: 0.45 }, { freq: 329.63, dur: 0.85 },
+            { freq: 261.63, dur: 0.3 }, { freq: 261.63, dur: 0.15 }, { freq: 293.66, dur: 0.45 }, { freq: 261.63, dur: 0.45 }, { freq: 392.00, dur: 0.45 }, { freq: 349.23, dur: 0.85 },
+            { freq: 261.63, dur: 0.3 }, { freq: 261.63, dur: 0.15 }, { freq: 523.25, dur: 0.45 }, { freq: 440.00, dur: 0.45 }, { freq: 349.23, dur: 0.45 }, { freq: 329.63, dur: 0.45 }, { freq: 293.66, dur: 0.85 },
+            { freq: 466.16, dur: 0.3 }, { freq: 466.16, dur: 0.15 }, { freq: 440.00, dur: 0.45 }, { freq: 349.23, dur: 0.45 }, { freq: 392.00, dur: 0.45 }, { freq: 349.23, dur: 0.95 }
+        ];
+
+        function playMelodyLoop(noteIndex = 0) {
+            if (!isMusicPlaying) return;
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const note = happyBirthdayMelody[noteIndex];
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(note.freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + note.dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + note.dur);
+
+            const nextIndex = (noteIndex + 1) % happyBirthdayMelody.length;
+            melodyTimeout = setTimeout(() => playMelodyLoop(nextIndex), note.dur * 1000 + 40);
+        }
+
+        function toggleMusic() {
+            const label = document.getElementById('music-label');
+            const btn = document.getElementById('music-toggle');
+            isMusicPlaying = !isMusicPlaying;
+
+            if (isMusicPlaying) {
+                label.textContent = 'قطع موزیک';
+                btn.classList.add('bg-sky-600', 'text-white', 'border-sky-600');
+                btn.classList.remove('bg-sky-50', 'text-sky-800', 'border-sky-200');
+                playMelodyLoop(0);
+            } else {
+                label.textContent = 'پخش موزیک تولد';
+                btn.classList.remove('bg-sky-600', 'text-white', 'border-sky-600');
+                btn.classList.add('bg-sky-50', 'text-sky-800', 'border-sky-200');
+                clearTimeout(melodyTimeout);
+            }
+        }
+
+        // ۸. افکت کاغذ رنگی
+        function fireConfetti() {
+            confetti({
+                particleCount: 110,
+                spread: 75,
+                origin: { y: 0.6 },
+                colors: ['#0ea5e9', '#0369a1', '#06b6d4', '#facc15', '#1e3a8a']
+            });
+        }
+
+        // اجرای اولیه
+        window.onload = function () {
+            renderGallery();
+            renderWishes();
+            updatePinUI();
+            lucide.createIcons();
+            setTimeout(fireConfetti, 500);
+        };
+    </script>
+</body>
+</html>
